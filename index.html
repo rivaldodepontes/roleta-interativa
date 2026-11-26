@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roleta do Conhecimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: tablet em paisagem, roleta à esquerda e painel de rodadas à direita; abas Roleta / Feedback / Resultados. */
+:root{
+  --azul-escuro:#00627a;
+  --azul-profundo:#00495c;
+  --azul-medio:#88d2e6;
+  --azul-claro:#c2f2ff;
+  --nuvem:#e6f8fd;
+  --papel:#f0fbff;
+  --tinta:#043a4a;
+  --ok:#4f7d2c;
+  --ok-fundo:#e3efcf;
+  --erro:#a3213f;
+  --erro-fundo:#fbd2da;
+  --f-titulo:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --f-corpo:'Nunito','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font-family:var(--f-corpo);font-weight:700;font-size:18px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:12px;
+  display:flex;flex-direction:column;gap:12px;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--azul-medio);outline-offset:3px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.marca b{font-family:var(--f-titulo);font-weight:700;font-size:clamp(26px,4vw,40px);color:var(--azul-escuro)}
+.marca span{font-family:var(--f-titulo);font-weight:500;font-size:clamp(15px,2vw,20px);background:var(--azul-claro);color:var(--azul-escuro);padding:2px 12px;border-radius:999px;align-self:flex-start;margin-top:4px}
+nav{display:flex;gap:8px;background:var(--azul-claro);padding:6px;border-radius:999px}
+nav button{background:transparent;padding:10px 22px;border-radius:999px;font-family:var(--f-titulo);font-weight:600;font-size:18px;color:var(--azul-escuro);min-height:48px}
+nav button[aria-selected="true"]{background:var(--azul-escuro);color:#fff}
+
+main{flex:1;min-height:0;display:flex}
+.tela{flex:1;min-width:0;display:none}
+.tela.ativa{display:flex}
+
+/* ROLETA */
+#tela-roleta{gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
+.palco{position:relative;width:min(70vh,92vw,560px);aspect-ratio:1;flex:none}
+.palco svg{width:100%;height:100%;display:block;overflow:visible}
+#disco{transform-box:fill-box;transform-origin:center;transition:transform 5s cubic-bezier(.12,.6,.1,1)}
+.ponteiro{position:absolute;left:50%;top:-14px;width:56px;height:64px;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+.ponteiro svg{overflow:visible}
+.miolo{position:absolute;inset:0;margin:auto;width:21%;aspect-ratio:1;border-radius:50%;background:var(--azul-escuro);color:#fff;font-family:var(--f-titulo);font-weight:700;font-size:clamp(16px,3.2vw,26px);border:6px solid var(--azul-claro);z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.miolo:active{transform:scale(.96)}
+.miolo[disabled]{opacity:.7;cursor:default}
+.lateral{display:flex;flex-direction:column;gap:14px;max-width:320px;min-width:220px;flex:1}
+.lateral p{margin:0}
+.dica{background:var(--azul-claro);border-radius:20px;padding:16px 18px;font-size:17px;line-height:1.4}
+.contador{display:flex;align-items:baseline;gap:10px}
+.contador b{font-family:var(--f-titulo);font-size:56px;color:var(--azul-escuro);line-height:1}
+.contador span{font-size:16px}
+.girar{background:var(--azul-escuro);color:#fff;font-family:var(--f-titulo);font-weight:600;font-size:26px;padding:16px 28px;border-radius:20px;box-shadow:0 5px 0 var(--azul-profundo);min-height:64px}
+.girar:active{transform:translateY(3px);box-shadow:0 2px 0 var(--azul-profundo)}
+.girar[disabled]{opacity:.6}
+
+/* CARTA */
+.veu{position:fixed;inset:0;background:rgba(4,58,74,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.veu.aberto{display:flex}
+.carta{background:var(--papel);border:4px solid var(--azul-escuro);border-radius:28px;width:min(760px,100%);max-height:100%;overflow:auto;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px;animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.selo{align-self:flex-start;font-family:var(--f-titulo);font-weight:600;font-size:22px;background:var(--azul-escuro);color:#fff;padding:6px 22px;border-radius:999px}
+.enunciado{font-family:var(--f-titulo);font-weight:600;font-size:clamp(24px,3.6vw,36px);line-height:1.2;margin:0;text-wrap:balance}
+.opcoes{display:flex;flex-direction:column;gap:10px}
+.opcoes.vf{flex-direction:row}
+.opcoes.vf .op{flex:1;justify-content:center;font-family:var(--f-titulo);font-size:26px}
+.op{display:flex;align-items:center;gap:14px;text-align:left;background:var(--azul-claro);border:3px solid transparent;border-radius:18px;padding:14px 18px;font-size:22px;min-height:64px}
+.op i{font-style:normal;font-family:var(--f-titulo);font-weight:700;background:var(--azul-escuro);color:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:20px}
+.op.v{background:var(--ok-fundo)}
+.op.f{background:var(--erro-fundo)}
+.op.certa{border-color:var(--ok);background:var(--ok-fundo)}
+.op.errada{border-color:var(--erro);background:var(--erro-fundo)}
+.opcoes.travado .op{cursor:default}
+.resposta{display:none;border-radius:18px;padding:16px 18px;font-size:20px;line-height:1.4;background:var(--nuvem);border:3px dashed var(--azul-escuro)}
+.resposta.visivel{display:block}
+.resposta strong{font-family:var(--f-titulo);font-size:24px;display:block;margin-bottom:4px}
+.resposta.acerto strong{color:var(--ok)}
+.resposta.erro strong{color:var(--erro)}
+.resposta ul{margin:6px 0 0;padding-left:22px}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.btn{background:var(--azul-escuro);color:#fff;font-family:var(--f-titulo);font-weight:600;font-size:22px;padding:14px 26px;border-radius:18px;min-height:56px}
+.btn.claro{background:var(--azul-claro);color:var(--azul-escuro)}
+.confete{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:30;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* FEEDBACK */
+#tela-feedback{flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+#tela-feedback h2{font-family:var(--f-titulo);font-weight:700;font-size:clamp(28px,4.5vw,46px);margin:0;color:var(--azul-escuro);text-wrap:balance}
+#tela-feedback .sub{margin:0;font-size:20px}
+.rostos{display:flex;gap:clamp(8px,2vw,22px);flex-wrap:wrap;justify-content:center;width:100%}
+.rosto{background:var(--papel);border:4px solid transparent;border-radius:24px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(96px,17vw,160px)}
+.rosto svg{width:100%;max-width:110px;height:auto}
+.rosto span{font-family:var(--f-titulo);font-weight:600;font-size:19px;background:var(--azul-escuro);color:#fff;border-radius:999px;padding:3px 14px}
+.rosto[aria-pressed="true"]{border-color:var(--azul-escuro);background:var(--azul-claro);transform:scale(1.06)}
+textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escuro);border-radius:20px;background:#fff;padding:14px 16px;font:inherit;font-size:19px;color:var(--tinta);resize:none;user-select:text}
+.obrigada{font-family:var(--f-titulo);font-weight:700;font-size:clamp(34px,6vw,60px);color:var(--azul-escuro);margin:0}
+#fb-form,#fb-obrigada{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+#fb-obrigada{display:none}
+.aviso{font-size:15px;color:var(--erro);min-height:20px;margin:0}
+
+/* RESULTADOS */
+#tela-resultados{flex-direction:column;gap:20px;align-items:center;justify-content:center}
+.painel{width:min(760px,100%);display:flex;flex-direction:column;gap:20px}
+.total{display:flex;align-items:baseline;gap:14px;justify-content:center}
+.total b{font-family:var(--f-titulo);font-size:clamp(72px,14vw,128px);line-height:1;color:var(--azul-escuro);font-variant-numeric:tabular-nums}
+.total span{font-family:var(--f-titulo);font-size:28px}
+.barras{display:flex;flex-direction:column;gap:10px}
+.linha{display:grid;grid-template-columns:110px 1fr 48px;gap:12px;align-items:center;font-size:20px}
+.linha .trilho{background:var(--azul-claro);border-radius:999px;height:28px;overflow:hidden}
+.linha .preench{height:100%;background:var(--azul-escuro);border-radius:999px;min-width:0;transition:width .5s}
+.linha .n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-titulo);font-weight:600}
+.coment{background:var(--nuvem);border-radius:18px;padding:14px 18px;max-height:200px;overflow:auto;font-size:17px;display:flex;flex-direction:column;gap:8px;user-select:text}
+.coment p{margin:0}
+.coment h3{margin:0;font-family:var(--f-titulo);font-size:20px}
+.origem{font-size:14px;text-align:center;margin:0}
+
+@media (max-width:640px){
+  .opcoes.vf{flex-direction:column}
+  .linha{grid-template-columns:84px 1fr 40px;font-size:17px}
+  .carta{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  #disco{transition-duration:.01s}
+  .carta{animation:none}
+  .confete{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><b>Roleta do Conhecimento</b><span>Higienização das Mãos</span></div>
+  <nav role="tablist" aria-label="Seções">
+    <button role="tab" id="aba-roleta" aria-selected="true" data-tela="roleta">Roleta</button>
+    <button role="tab" id="aba-feedback" aria-selected="false" data-tela="feedback">Feedback</button>
+    <button role="tab" id="aba-resultados" aria-selected="false" data-tela="resultados">Resultados</button>
+  </nav>
+</header>
+
+<main>
+  <section class="tela ativa" id="tela-roleta" aria-label="Roleta">
+    <div class="palco">
+      <div class="ponteiro" aria-hidden="true">
+        <svg viewBox="0 0 56 64"><path d="M4 2h48L28 62z" fill="#e8524a" stroke="#00627a" stroke-width="3" stroke-linejoin="round"/><path d="M28 30c-9-6-9-12-4-12 2 0 4 1 4 3 0-2 2-3 4-3 5 0 5 6-4 12z" fill="#fff" transform="translate(0,-6) scale(1)"/></svg>
+      </div>
+      <svg viewBox="-210 -210 420 420" role="img" aria-label="Roleta com cinco divisões">
+        <circle r="206" fill="#00627a"/>
+        <g id="disco"></g>
+        <circle r="206" fill="none" stroke="#00627a" stroke-width="8"/>
+      </svg>
+      <button class="miolo" id="miolo" aria-label="Girar a roleta">GIRAR</button>
+    </div>
+    <div class="lateral">
+      <button class="girar" id="girar">Girar a roleta</button>
+      <div class="contador"><b id="rodadas">0</b><span>rodadas nesta ação</span></div>
+      <p class="dica">Toque em <strong>Girar</strong> e responda à carta que a roleta sortear. Quem acertar ganha aplausos.</p>
+    </div>
+  </section>
+
+  <section class="tela" id="tela-feedback" aria-label="Feedback">
+    <div id="fb-form">
+      <h2>Nos conte o que achou da nossa ação!</h2>
+      <p class="sub">Sua opinião é muito importante para nós. Como você avalia nossa ação?</p>
+      <div class="rostos" id="rostos"></div>
+      <textarea id="comentario" aria-label="Comentário opcional" placeholder="Deixe aqui seu comentário (opcional)" maxlength="400"></textarea>
+      <p class="aviso" id="aviso" role="status"></p>
+      <button class="btn" id="enviar">Enviar avaliação</button>
+    </div>
+    <div id="fb-obrigada">
+      <p class="obrigada">Obrigada por participar!</p>
+      <p class="sub">Juntos, cuidamos melhor!</p>
+    </div>
+  </section>
+
+  <section class="tela" id="tela-resultados" aria-label="Resultados">
+    <div class="painel">
+      <div class="total"><b id="total">0</b><span>feedbacks recebidos</span></div>
+      <div class="barras" id="barras"></div>
+      <div class="coment" id="coment"></div>
+      <div class="acoes" style="justify-content:center">
+        <button class="btn claro" id="exportar" type="button">Baixar CSV</button>
+        <button class="btn claro" id="zerar" type="button">Zerar contagem</button>
+      </div>
+      <p class="origem" id="origem"></p>
+    </div>
+  </section>
+</main>
+
+<div class="veu" id="veu" role="dialog" aria-modal="true" aria-labelledby="c-selo">
+  <div class="carta" id="carta"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Conteúdo ---------- */
+var FATIAS=[
+ {id:"surpresa",nome:"Pergunta surpresa",curto:["Pergunta","surpresa"],fundo:"#00627a",texto:"#ffffff"},
+ {id:"vf",nome:"Verdadeiro ou falso",curto:["Verdadeiro","ou falso"],fundo:"#c2f2ff",texto:"#043a4a"},
+ {id:"momento",nome:"Qual é o momento certo?",curto:["Qual é o","momento certo?"],fundo:"#00a1c6",texto:"#032c38"},
+ {id:"frase",nome:"Complete a frase",curto:["Complete","a frase"],fundo:"#f9c18f",texto:"#043a4a"},
+ {id:"desafio",nome:"Desafio do conhecimento",curto:["Desafio do","conhecimento"],fundo:"#88d2e6",texto:"#043a4a"}
+];
+
+var BANCO={
+ surpresa:[
+  {q:"Por que devemos higienizar as mãos?",o:["Apenas para ficar cheiroso(a).","Para prevenir infecções.","Para deixar as mãos secas."],c:1,e:"Mãos limpas barram micro-organismos que causam infecções."},
+  {q:"O álcool 70% substitui água e sabão em todas as situações?",o:["Sim.","Não."],c:1,e:"Quando as mãos estão visivelmente sujas, o correto é lavar com água e sabão."},
+  {q:"Devemos higienizar as mãos antes de comer?",o:["Sim.","Não."],c:0,e:"Antes de comer, sempre. As mãos levam micro-organismos direto à boca."},
+  {q:"A higienização das mãos ajuda a prevenir infecções?",o:["Sim.","Não."],c:0,e:"É uma das medidas mais simples e eficazes de prevenção."},
+  {q:"Qual é o tempo ideal para lavar as mãos com água e sabão?",o:["5 segundos.","20 segundos.","1 minuto."],c:1,e:"Esfregue por cerca de 20 segundos, sem pressa."}
+ ],
+ momento:[
+  {q:"Quando devemos lavar as mãos?",o:["Apenas depois de comer.","Antes de comer, após usar o banheiro e sempre que estiverem sujas.","Só quando estiver doente."],c:1,e:"Lave antes de comer, depois de usar o banheiro e sempre que estiverem sujas."},
+  {q:"Diga um momento em que devemos higienizar as mãos.",aberta:true,r:"Exemplos de momentos certos:",l:["Antes de comer ou preparar alimentos","Depois de usar o banheiro","Ao chegar do hospital ou da rua","Depois de tossir, espirrar ou assoar o nariz","Antes e depois de tocar em um paciente ou ferida","Sempre que as mãos estiverem sujas"]},
+  {q:"Diga mais um momento em que as mãos precisam ser higienizadas.",aberta:true,r:"Outras ocasiões importantes:",l:["Depois de tocar em lixo","Depois de mexer no celular ou em superfícies de uso comum","Antes de colocar a mão no rosto, nos olhos ou na boca","Depois de tocar em animais"]}
+ ],
+ vf:[
+  {q:"Lavar as mãos apenas com água já é suficiente.",v:false,e:"Falso. Sem sabão a sujeira e os micro-organismos não saem direito."},
+  {q:"O uso do álcool 70% é indicado quando não há água e sabão por perto.",v:true,e:"Verdadeiro, desde que as mãos não estejam visivelmente sujas."},
+  {q:"Devemos higienizar entre os dedos, os polegares e as pontas dos dedos para garantir uma limpeza adequada.",v:true,e:"Verdadeiro. Esses são os pontos que mais ficam esquecidos."},
+  {q:"Após utilizar álcool 70% para higienizar as mãos, é necessário enxaguá-las com água.",v:false,e:"Falso. O álcool 70% é esfregado até secar e não precisa de enxágue."}
+ ],
+ frase:[
+  {q:"Lavar as mãos é importante porque…",aberta:true,r:"Respostas possíveis:",l:["previne infecções","protege a mim e às pessoas ao meu redor","remove sujeira e micro-organismos","é um cuidado simples que faz muita diferença"]},
+  {q:"Pequenos hábitos, grandes…",aberta:true,r:"Complete com:",l:["cuidados!"]},
+  {q:"Antes de comer, eu sempre devo…",aberta:true,r:"Resposta:",l:["higienizar as mãos com água e sabão, ou álcool 70% se as mãos não estiverem sujas"]}
+ ],
+ desafio:[
+  {q:"Explique com suas palavras: por que a higienização das mãos é importante?",aberta:true,r:"Pontos que podem aparecer na resposta:",l:["Evita que micro-organismos passem de uma pessoa para outra","Reduz o risco de infecções, inclusive no hospital","Protege pacientes, acompanhantes e profissionais","É simples, rápida e não custa nada"]},
+  {q:"Qual é a técnica correta de higienização? Conte os passos que você conhece.",aberta:true,r:"Passo a passo:",l:["Molhe as mãos e aplique sabão","Esfregue palmas, costas das mãos, entre os dedos, polegares e pontas dos dedos","Esfregue por cerca de 20 segundos","Enxágue e seque com papel toalha","Com álcool 70%, esfregue até secar, sem enxaguar"]}
+ ]
+};
+
+/* ---------- Utilitários ---------- */
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,txt){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}if(txt!=null)e.textContent=txt;return e;}
+function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function $(id){return document.getElementById(id);}
+function embaralha(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function guarda(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function le(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+
+/* ---------- Roleta ---------- */
+var R=190,N=FATIAS.length,passo=360/N;
+var disco=$("disco");
+disco.appendChild(sv("circle",{r:200,fill:"#00627a"}));
+FATIAS.forEach(function(f,i){
+  var a0=(i*passo-90)*Math.PI/180,a1=((i+1)*passo-90)*Math.PI/180;
+  var d="M0 0L"+(200*Math.cos(a0)).toFixed(2)+" "+(200*Math.sin(a0)).toFixed(2)+"A200 200 0 0 1 "+(200*Math.cos(a1)).toFixed(2)+" "+(200*Math.sin(a1)).toFixed(2)+"Z";
+  disco.appendChild(sv("path",{d:d,fill:f.fundo,stroke:"#00627a","stroke-width":3}));
+  var meio=i*passo+passo/2;var vira=(meio>90&&meio<270)?180:0;
+  var g=sv("g",{transform:"rotate("+meio+") translate(0,-118) rotate("+vira+")"});
+  var t=sv("text",{"text-anchor":"middle","font-family":"Fredoka, Trebuchet MS, sans-serif","font-weight":"600","font-size":"16",fill:f.texto});
+  f.curto.forEach(function(linha,j){var s=sv("tspan",{x:0,dy:j===0?"-"+((f.curto.length-1)*0.6)+"em":"1.2em"});s.textContent=linha;t.appendChild(s);});
+  g.appendChild(t);disco.appendChild(g);
+});
+
+var rotacao=0,girando=false,rodadas=0;
+var baralhos={};
+function proxima(cat){
+  if(!baralhos[cat]||!baralhos[cat].length)baralhos[cat]=embaralha(BANCO[cat]||[0]);
+  return baralhos[cat].pop();
+}
+var ultimo=-1;
+function gira(){
+  if(girando)return;girando=true;
+  $("girar").disabled=true;$("miolo").disabled=true;
+  var k;do{k=Math.floor(Math.random()*N);}while(k===ultimo&&N>1);ultimo=k;
+  var meio=k*passo+passo/2,jit=(Math.random()-.5)*passo*.6;
+  var alvo=(360-meio-jit)%360;if(alvo<0)alvo+=360;
+  var atual=((rotacao%360)+360)%360;
+  var delta=alvo-atual;if(delta<0)delta+=360;
+  rotacao+=360*5+delta;
+  disco.style.transform="rotate("+rotacao+"deg)";
+  var curto=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(function(){
+    girando=false;$("girar").disabled=false;$("miolo").disabled=false;
+    rodadas++;$("rodadas").textContent=rodadas;
+    abreCarta(FATIAS[k]);
+  },curto?50:5200);
+}
+$("girar").addEventListener("click",gira);
+$("miolo").addEventListener("click",gira);
+
+/* ---------- Carta ---------- */
+var veu=$("veu"),carta=$("carta");
+function fecha(){veu.classList.remove("aberto");carta.textContent="";}
+function abreCarta(f){
+  carta.textContent="";
+  var selo=el("span",{"class":"selo",id:"c-selo"},f.nome);carta.appendChild(selo);
+  {
+    var p=proxima(f.id);
+    carta.appendChild(el("p",{"class":"enunciado"},p.q));
+    if(p.aberta)abertaCarta(p);
+    else if(p.v!==undefined)vfCarta(p);
+    else multiCarta(p);
+  }
+  veu.classList.add("aberto");
+}
+function rodape(){
+  var a=el("div",{"class":"acoes"});
+  var b=el("button",{"class":"btn",type:"button"},"Próxima rodada");
+  b.addEventListener("click",fecha);a.appendChild(b);carta.appendChild(a);
+}
+function revela(res,ok,titulo,texto){
+  res.className="resposta visivel "+(ok?"acerto":"erro");
+  res.textContent="";
+  res.appendChild(el("strong",null,titulo));
+  res.appendChild(el("span",null,texto));
+}
+function multiCarta(p){
+  var box=el("div",{"class":"opcoes"});var res=el("div",{"class":"resposta",role:"status"});
+  var letras="ABC",btns=[];
+  p.o.forEach(function(t,i){
+    var b=el("button",{"class":"op",type:"button"});
+    b.appendChild(el("i",null,letras[i]));b.appendChild(el("span",null,t));
+    b.addEventListener("click",function(){
+      if(box.classList.contains("travado"))return;
+      box.classList.add("travado");
+      btns.forEach(function(x,j){if(j===p.c)x.classList.add("certa");});
+      var ok=i===p.c;if(!ok)b.classList.add("errada");
+      revela(res,ok,ok?"Acertou!":"Quase!",ok?p.e:"A resposta certa é "+letras[p.c]+". "+p.e);
+      if(ok)confete(28);
+    });
+    btns.push(b);box.appendChild(b);
+  });
+  carta.appendChild(box);carta.appendChild(res);rodape();
+}
+function vfCarta(p){
+  var box=el("div",{"class":"opcoes vf"});var res=el("div",{"class":"resposta",role:"status"});
+  [[true,"Verdadeiro","v"],[false,"Falso","f"]].forEach(function(o){
+    var b=el("button",{"class":"op "+o[2],type:"button"},o[1]);
+    b.addEventListener("click",function(){
+      if(box.classList.contains("travado"))return;
+      box.classList.add("travado");
+      var ok=o[0]===p.v;
+      b.classList.add(ok?"certa":"errada");
+      if(!ok){Array.prototype.forEach.call(box.children,function(x){if(x!==b)x.classList.add("certa");});}
+      revela(res,ok,ok?"Acertou!":"Quase!",p.e);
+      if(ok)confete(28);
+    });
+    box.appendChild(b);
+  });
+  carta.appendChild(box);carta.appendChild(res);rodape();
+}
+function abertaCarta(p){
+  var res=el("div",{"class":"resposta",role:"status"});
+  res.appendChild(el("strong",null,p.r));
+  var ul=el("ul");p.l.forEach(function(t){ul.appendChild(el("li",null,t));});res.appendChild(ul);
+  var a=el("div",{"class":"acoes"});
+  var b1=el("button",{"class":"btn claro",type:"button"},"Mostrar resposta");
+  b1.addEventListener("click",function(){res.classList.add("visivel");b1.hidden=true;});
+  var b2=el("button",{"class":"btn",type:"button"},"Próxima rodada");
+  b2.addEventListener("click",fecha);
+  a.appendChild(b1);a.appendChild(b2);
+  carta.appendChild(res);carta.appendChild(a);
+}
+function confete(n){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var cores=["#00627a","#88d2e6","#c2f2ff","#4f7d2c","#f9c18f"];
+  for(var i=0;i<n;i++){
+    var c=el("div",{"class":"confete"});
+    c.style.left=Math.random()*100+"vw";c.style.background=cores[i%cores.length];
+    c.style.animationDuration=(1.8+Math.random()*1.6)+"s";c.style.animationDelay=(Math.random()*.4)+"s";
+    document.body.appendChild(c);
+    setTimeout(function(x){x.remove();}.bind(null,c),4200);
+  }
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&veu.classList.contains("aberto"))fecha();});
+
+/* ---------- Abas ---------- */
+function mostra(nome){
+  ["roleta","feedback","resultados"].forEach(function(n){
+    $("tela-"+n).classList.toggle("ativa",n===nome);
+    $("aba-"+n).setAttribute("aria-selected",n===nome?"true":"false");
+  });
+  if(nome==="resultados")desenhaResultados();
+}
+Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){
+  b.addEventListener("click",function(){mostra(b.getAttribute("data-tela"));});
+});
+
+/* ---------- Feedback ---------- */
+var NOTAS=[
+ {n:1,nome:"Muito ruim",cor:"#c2f2ff",boca:"M30 76q15-14 30 0",olhos:"triste"},
+ {n:2,nome:"Ruim",cor:"#a8e0f0",boca:"M32 74q13-9 26 0",olhos:"triste"},
+ {n:3,nome:"Regular",cor:"#f9c18f",boca:"M32 72h26",olhos:"reto"},
+ {n:4,nome:"Boa",cor:"#88d2e6",boca:"M30 66q15 14 30 0",olhos:"feliz"},
+ {n:5,nome:"Excelente",cor:"#00627a",boca:"M26 62q19 24 38 0z",olhos:"feliz"}
+];
+var notaSel=0;
+var rostos=$("rostos");
+NOTAS.forEach(function(o){
+  var b=el("button",{"class":"rosto",type:"button","aria-pressed":"false","aria-label":o.nome});
+  var s=sv("svg",{viewBox:"0 0 90 90","aria-hidden":"true"});
+  s.appendChild(sv("circle",{cx:45,cy:45,r:42,fill:o.cor}));
+  var cor=o.n===5?"#fff":"#043a4a";
+  if(o.olhos==="feliz"){
+    s.appendChild(sv("path",{d:"M24 42q6-8 12 0M54 42q6-8 12 0",fill:"none",stroke:cor,"stroke-width":4,"stroke-linecap":"round"}));
+  }else{
+    s.appendChild(sv("circle",{cx:31,cy:40,r:4,fill:cor}));s.appendChild(sv("circle",{cx:59,cy:40,r:4,fill:cor}));
+  }
+  s.appendChild(sv("path",{d:o.boca,fill:o.n===5?"#043a4a":"none",stroke:cor,"stroke-width":4,"stroke-linecap":"round","stroke-linejoin":"round"}));
+  b.appendChild(s);b.appendChild(el("span",null,o.nome));
+  b.addEventListener("click",function(){
+    notaSel=o.n;$("aviso").textContent="";
+    Array.prototype.forEach.call(rostos.children,function(x,i){x.setAttribute("aria-pressed",i===o.n-1?"true":"false");});
+  });
+  rostos.appendChild(b);
+});
+
+/* ---------- Armazenamento (neste aparelho, via localStorage) ---------- */
+var CHAVE="roleta_feedbacks_v1";
+function dadosLocais(){var v=le(CHAVE,[]);return Array.isArray(v)?v:[];}
+function total(){return dadosLocais();}
+function atualizaOrigem(){$("origem").textContent="Os feedbacks ficam salvos neste aparelho e continuam aqui depois de fechar o navegador. Use sempre o mesmo tablet e o mesmo navegador.";}
+
+$("enviar").addEventListener("click",function(){
+  if(!notaSel){$("aviso").textContent="Toque em uma carinha para escolher sua avaliação.";return;}
+  var reg={nota:notaSel,comentario:$("comentario").value.trim().slice(0,400),em:new Date().toISOString()};
+  var l=dadosLocais();l.push(reg);guarda(CHAVE,l);
+  $("fb-form").style.display="none";$("fb-obrigada").style.display="flex";confete(40);
+  setTimeout(function(){
+    notaSel=0;$("comentario").value="";
+    Array.prototype.forEach.call(rostos.children,function(x){x.setAttribute("aria-pressed","false");});
+    $("fb-obrigada").style.display="none";$("fb-form").style.display="flex";
+  },3500);
+});
+
+/* ---------- Resultados ---------- */
+function desenhaResultados(){
+  var lista=total();
+  $("total").textContent=lista.length;
+  var cont=[0,0,0,0,0];lista.forEach(function(r){if(r.nota>=1&&r.nota<=5)cont[r.nota-1]++;});
+  var max=Math.max.apply(null,cont.concat([1]));
+  var bx=$("barras");bx.textContent="";
+  for(var i=4;i>=0;i--){
+    var ln=el("div",{"class":"linha"});
+    ln.appendChild(el("span",null,NOTAS[i].nome));
+    var tr=el("div",{"class":"trilho"});var pr=el("div",{"class":"preench"});pr.style.width=(cont[i]/max*100)+"%";tr.appendChild(pr);ln.appendChild(tr);
+    ln.appendChild(el("span",{"class":"n"},String(cont[i])));
+    bx.appendChild(ln);
+  }
+  var cm=$("coment");cm.textContent="";
+  var com=lista.filter(function(r){return r.comentario;}).slice(-20).reverse();
+  if(!com.length){cm.appendChild(el("p",null,"Os comentários dos participantes aparecem aqui."));}
+  else{cm.appendChild(el("h3",null,"Comentários"));com.forEach(function(r){cm.appendChild(el("p",null,"“"+r.comentario+"”"));});}
+  atualizaOrigem();
+}
+
+$("exportar").addEventListener("click",function(){
+  var l=dadosLocais();
+  var linhas=["data_hora;nota;avaliacao;comentario"].concat(l.map(function(r){
+    var c=(r.comentario||"").replace(/"/g,'""').replace(/[\r\n]+/g," ");
+    return [r.em,r.nota,NOTAS[r.nota-1]?NOTAS[r.nota-1].nome:"","\""+c+"\""].join(";");
+  }));
+  var blob=new Blob(["\ufeff"+linhas.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="feedbacks-roleta.csv";
+  document.body.appendChild(a);a.click();a.remove();
+});
+var zerar=$("zerar"),zTimer=null;
+zerar.addEventListener("click",function(){
+  if(zerar.getAttribute("data-confirma")!=="1"){
+    zerar.setAttribute("data-confirma","1");zerar.textContent="Toque de novo para apagar tudo";
+    zTimer=setTimeout(function(){zerar.removeAttribute("data-confirma");zerar.textContent="Zerar contagem";},4000);
+    return;
+  }
+  clearTimeout(zTimer);guarda(CHAVE,[]);zerar.removeAttribute("data-confirma");zerar.textContent="Zerar contagem";desenhaResultados();
+});
+desenhaResultados();
+})();
+</script>
+</body>
+</html>
