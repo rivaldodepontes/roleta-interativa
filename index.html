@@ -7,57 +7,48 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
-/* Layout: tablet em paisagem, roleta à esquerda e painel de rodadas à direita; abas Roleta / Feedback / Resultados. */
 :root{
-  --azul-escuro:#00627a;
-  --azul-profundo:#00495c;
-  --azul-medio:#88d2e6;
-  --azul-claro:#c2f2ff;
-  --nuvem:#e6f8fd;
-  --papel:#f0fbff;
-  --tinta:#043a4a;
-  --ok:#4f7d2c;
-  --ok-fundo:#e3efcf;
-  --erro:#a3213f;
-  --erro-fundo:#fbd2da;
-  --f-titulo:'Fredoka','Trebuchet MS',system-ui,sans-serif;
-  --f-corpo:'Nunito','Segoe UI',system-ui,sans-serif;
+  --azul-escuro:#00627a;--azul-profundo:#00495c;--azul-medio:#88d2e6;--azul-claro:#c2f2ff;
+  --nuvem:#e6f8fd;--papel:#f0fbff;--tinta:#043a4a;--ok:#4f7d2c;--ok-fundo:#e3efcf;--erro:#a3213f;--erro-fundo:#fbd2da;
+  --f-titulo:'Fredoka','Trebuchet MS',system-ui,sans-serif;--f-corpo:'Nunito','Segoe UI',system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html{min-height:100%}
 body{
   margin:0;background:var(--papel);color:var(--tinta);
   font-family:var(--f-corpo);font-weight:700;font-size:18px;
+  min-height:100vh;min-height:100dvh;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:12px;
+  padding-top:max(12px,env(safe-area-inset-top,0px));
+  padding-bottom:max(16px,env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:12px;
   -webkit-tap-highlight-color:transparent;user-select:none;
 }
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:4px solid var(--azul-medio);outline-offset:3px}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:none}
 .marca{display:flex;flex-direction:column;line-height:1.05;min-width:0}
-.marca b{font-family:var(--f-titulo);font-weight:700;font-size:clamp(26px,4vw,40px);color:var(--azul-escuro)}
-.marca span{font-family:var(--f-titulo);font-weight:500;font-size:clamp(15px,2vw,20px);background:var(--azul-claro);color:var(--azul-escuro);padding:2px 12px;border-radius:999px;align-self:flex-start;margin-top:4px}
-nav{display:flex;gap:8px;background:var(--azul-claro);padding:6px;border-radius:999px}
-nav button{background:transparent;padding:10px 22px;border-radius:999px;font-family:var(--f-titulo);font-weight:600;font-size:18px;color:var(--azul-escuro);min-height:48px}
+.marca b{font-family:var(--f-titulo);font-weight:700;font-size:clamp(24px,4vw,40px);color:var(--azul-escuro)}
+.marca span{font-family:var(--f-titulo);font-weight:500;font-size:clamp(14px,2vw,20px);background:var(--azul-claro);color:var(--azul-escuro);padding:2px 12px;border-radius:999px;align-self:flex-start;margin-top:4px}
+nav{display:flex;gap:6px;background:var(--azul-claro);padding:6px;border-radius:999px;flex:none}
+nav button{background:transparent;padding:10px 20px;border-radius:999px;font-family:var(--f-titulo);font-weight:600;font-size:18px;color:var(--azul-escuro);min-height:48px;white-space:nowrap}
 nav button[aria-selected="true"]{background:var(--azul-escuro);color:#fff}
 
-main{flex:1;min-height:0;display:flex}
+main{flex:1 0 auto;display:flex;position:relative}
 .tela{flex:1;min-width:0;display:none}
 .tela.ativa{display:flex}
 
 /* ROLETA */
 #tela-roleta{gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
-.palco{position:relative;width:min(70vh,92vw,560px);aspect-ratio:1;flex:none}
+.palco{position:relative;width:min(70vh,92vw,560px);aspect-ratio:1;flex:none;margin-top:14px}
 .palco svg{width:100%;height:100%;display:block;overflow:visible}
 #disco{transform-box:fill-box;transform-origin:center;transition:transform 5s cubic-bezier(.12,.6,.1,1)}
 .ponteiro{position:absolute;left:50%;top:-14px;width:56px;height:64px;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
 .ponteiro svg{overflow:visible}
-.miolo{position:absolute;inset:0;margin:auto;width:21%;aspect-ratio:1;border-radius:50%;background:var(--azul-escuro);color:#fff;font-family:var(--f-titulo);font-weight:700;font-size:clamp(16px,3.2vw,26px);border:6px solid var(--azul-claro);z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.miolo{position:absolute;inset:0;margin:auto;width:21%;aspect-ratio:1;border-radius:50%;background:var(--azul-escuro);color:#fff;font-family:var(--f-titulo);font-weight:700;font-size:clamp(13px,3.2vw,26px);border:6px solid var(--azul-claro);z-index:2;box-shadow:0 4px 0 rgba(0,0,0,.2);padding:0}
 .miolo:active{transform:scale(.96)}
 .miolo[disabled]{opacity:.7;cursor:default}
 .lateral{display:flex;flex-direction:column;gap:14px;max-width:320px;min-width:220px;flex:1}
@@ -76,7 +67,7 @@ main{flex:1;min-height:0;display:flex}
 .carta{background:var(--papel);border:4px solid var(--azul-escuro);border-radius:28px;width:min(760px,100%);max-height:100%;overflow:auto;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px;animation:entra .35s ease-out}
 @keyframes entra{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 .selo{align-self:flex-start;font-family:var(--f-titulo);font-weight:600;font-size:22px;background:var(--azul-escuro);color:#fff;padding:6px 22px;border-radius:999px}
-.enunciado{font-family:var(--f-titulo);font-weight:600;font-size:clamp(24px,3.6vw,36px);line-height:1.2;margin:0;text-wrap:balance}
+.enunciado{font-family:var(--f-titulo);font-weight:600;font-size:clamp(22px,3.6vw,36px);line-height:1.2;margin:0;text-wrap:balance}
 .opcoes{display:flex;flex-direction:column;gap:10px}
 .opcoes.vf{flex-direction:row}
 .opcoes.vf .op{flex:1;justify-content:center;font-family:var(--f-titulo);font-size:26px}
@@ -101,23 +92,23 @@ main{flex:1;min-height:0;display:flex}
 
 /* FEEDBACK */
 #tela-feedback{flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
-#tela-feedback h2{font-family:var(--f-titulo);font-weight:700;font-size:clamp(28px,4.5vw,46px);margin:0;color:var(--azul-escuro);text-wrap:balance}
-#tela-feedback .sub{margin:0;font-size:20px}
+#tela-feedback h2{font-family:var(--f-titulo);font-weight:700;font-size:clamp(26px,4.5vw,46px);margin:0;color:var(--azul-escuro);text-wrap:balance}
+#tela-feedback .sub{margin:0;font-size:clamp(16px,2.4vw,20px)}
 .rostos{display:flex;gap:clamp(8px,2vw,22px);flex-wrap:wrap;justify-content:center;width:100%}
 .rosto{background:var(--papel);border:4px solid transparent;border-radius:24px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;width:clamp(96px,17vw,160px)}
 .rosto svg{width:100%;max-width:110px;height:auto}
 .rosto span{font-family:var(--f-titulo);font-weight:600;font-size:19px;background:var(--azul-escuro);color:#fff;border-radius:999px;padding:3px 14px}
 .rosto[aria-pressed="true"]{border-color:var(--azul-escuro);background:var(--azul-claro);transform:scale(1.06)}
 textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escuro);border-radius:20px;background:#fff;padding:14px 16px;font:inherit;font-size:19px;color:var(--tinta);resize:none;user-select:text}
-.obrigada{font-family:var(--f-titulo);font-weight:700;font-size:clamp(34px,6vw,60px);color:var(--azul-escuro);margin:0}
-#fb-form,#fb-obrigada{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
-#fb-obrigada{display:none}
+.obrigado{font-family:var(--f-titulo);font-weight:700;font-size:clamp(34px,6vw,60px);color:var(--azul-escuro);margin:0}
+#fb-form,#fb-obrigado{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+#fb-obrigado{display:none}
 .aviso{font-size:15px;color:var(--erro);min-height:20px;margin:0}
 
 /* RESULTADOS */
 #tela-resultados{flex-direction:column;gap:20px;align-items:center;justify-content:center}
 .painel{width:min(760px,100%);display:flex;flex-direction:column;gap:20px}
-.total{display:flex;align-items:baseline;gap:14px;justify-content:center}
+.total{display:flex;align-items:baseline;gap:14px;justify-content:center;flex-wrap:wrap}
 .total b{font-family:var(--f-titulo);font-size:clamp(72px,14vw,128px);line-height:1;color:var(--azul-escuro);font-variant-numeric:tabular-nums}
 .total span{font-family:var(--f-titulo);font-size:28px}
 .barras{display:flex;flex-direction:column;gap:10px}
@@ -130,15 +121,43 @@ textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escur
 .coment h3{margin:0;font-family:var(--f-titulo);font-size:20px}
 .origem{font-size:14px;text-align:center;margin:0}
 
+/* TÉCNICA (novo) */
+#tela-tecnica{flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+#tela-tecnica h2{font-family:var(--f-titulo);font-weight:700;font-size:clamp(26px,4.5vw,42px);margin:0;color:var(--azul-escuro)}
+#tela-tecnica .sub{margin:0;font-size:clamp(16px,2.4vw,20px)}
+.relogio{position:relative;width:min(220px,56vw);aspect-ratio:1}
+.relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
+.relogio .anel{fill:none;stroke:var(--azul-claro);stroke-width:12}
+.relogio .prog{fill:none;stroke:var(--azul-escuro);stroke-width:12;stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear}
+.relogio b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-titulo);font-size:clamp(52px,16vw,84px);color:var(--azul-escuro);font-variant-numeric:tabular-nums}
+.passos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(760px,100%)}
+.passo{background:var(--azul-claro);border:4px solid transparent;border-radius:20px;padding:10px 8px;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:clamp(14px,2.2vw,18px);line-height:1.2;transition:transform .2s}
+.passo strong{font-family:var(--f-titulo);font-size:clamp(15px,2.2vw,19px);color:var(--azul-escuro)}
+.passo small{font-size:clamp(12px,1.7vw,14px);font-weight:700;line-height:1.25}
+.passo i{font-style:normal;font-family:var(--f-titulo);font-weight:700;width:34px;height:34px;border-radius:50%;background:var(--azul-escuro);color:#fff;display:grid;place-items:center}
+.passo.vez{border-color:var(--azul-escuro);background:#fff;transform:scale(1.05)}
+.passo.feito{background:var(--ok-fundo)}
+.bolha{position:fixed;bottom:-60px;border-radius:50%;border:3px solid var(--azul-medio);background:rgba(194,242,255,.45);z-index:25;pointer-events:none;animation:sobe linear forwards}
+@keyframes sobe{to{transform:translateY(-115vh)}}
+
 @media (max-width:640px){
+  body{font-size:16px;gap:10px}
+  header{flex-direction:column;align-items:stretch}
+  nav{width:100%;justify-content:space-between;gap:2px;padding:4px}
+  nav button{flex:1;padding:10px 4px;font-size:15px;min-height:44px}
   .opcoes.vf{flex-direction:column}
-  .linha{grid-template-columns:84px 1fr 40px;font-size:17px}
+  .linha{grid-template-columns:84px 1fr 40px;font-size:16px;gap:8px}
   .carta{padding:18px}
+  .rosto{width:calc(33.3% - 8px);padding:8px 4px}
+  .rosto span{font-size:14px;padding:2px 8px}
+  .lateral{max-width:none}
+  .passos{grid-template-columns:repeat(2,1fr)}
+  .palco{margin-top:22px}
 }
 @media (prefers-reduced-motion:reduce){
   #disco{transition-duration:.01s}
   .carta{animation:none}
-  .confete{display:none}
+  .confete,.bolha{display:none}
 }
 </style>
 </head>
@@ -147,6 +166,7 @@ textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escur
   <div class="marca"><b>Roleta do Conhecimento</b><span>Higienização das Mãos</span></div>
   <nav role="tablist" aria-label="Seções">
     <button role="tab" id="aba-roleta" aria-selected="true" data-tela="roleta">Roleta</button>
+    <button role="tab" id="aba-tecnica" aria-selected="false" data-tela="tecnica">Técnica</button>
     <button role="tab" id="aba-feedback" aria-selected="false" data-tela="feedback">Feedback</button>
     <button role="tab" id="aba-resultados" aria-selected="false" data-tela="resultados">Resultados</button>
   </nav>
@@ -172,6 +192,17 @@ textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escur
     </div>
   </section>
 
+  <section class="tela" id="tela-tecnica" aria-label="Técnica">
+    <h2>Passo a passo das mãos limpas</h2>
+    <p class="sub">Toque em começar e siga cada passo. Todo o procedimento leva de 40 a 60 segundos.</p>
+    <div class="relogio">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="anel" cx="60" cy="60" r="54"/><circle class="prog" id="prog" cx="60" cy="60" r="54"/></svg>
+      <b id="seg" aria-live="off">40</b>
+    </div>
+    <div class="passos" id="passos"></div>
+    <button class="btn" id="comecar" type="button">Começar</button>
+  </section>
+
   <section class="tela" id="tela-feedback" aria-label="Feedback">
     <div id="fb-form">
       <h2>Nos conte o que achou da nossa ação!</h2>
@@ -181,8 +212,8 @@ textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escur
       <p class="aviso" id="aviso" role="status"></p>
       <button class="btn" id="enviar">Enviar avaliação</button>
     </div>
-    <div id="fb-obrigada">
-      <p class="obrigada">Obrigada por participar!</p>
+    <div id="fb-obrigado">
+      <p class="obrigado">Obrigado por participar!</p>
       <p class="sub">Juntos, cuidamos melhor!</p>
     </div>
   </section>
@@ -209,7 +240,6 @@ textarea{width:min(640px,100%);min-height:96px;border:3px solid var(--azul-escur
 (function(){
 "use strict";
 
-/* ---------- Conteúdo ---------- */
 var FATIAS=[
  {id:"surpresa",nome:"Pergunta surpresa",curto:["Pergunta","surpresa"],fundo:"#00627a",texto:"#ffffff"},
  {id:"vf",nome:"Verdadeiro ou falso",curto:["Verdadeiro","ou falso"],fundo:"#c2f2ff",texto:"#043a4a"},
@@ -248,7 +278,6 @@ var BANCO={
  ]
 };
 
-/* ---------- Utilitários ---------- */
 var NS="http://www.w3.org/2000/svg";
 function el(tag,attrs,txt){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}if(txt!=null)e.textContent=txt;return e;}
 function sv(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
@@ -256,9 +285,10 @@ function $(id){return document.getElementById(id);}
 function embaralha(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function guarda(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function le(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function reduzido(){return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
 
 /* ---------- Roleta ---------- */
-var R=190,N=FATIAS.length,passo=360/N;
+var N=FATIAS.length,passo=360/N;
 var disco=$("disco");
 disco.appendChild(sv("circle",{r:200,fill:"#00627a"}));
 FATIAS.forEach(function(f,i){
@@ -272,13 +302,11 @@ FATIAS.forEach(function(f,i){
   g.appendChild(t);disco.appendChild(g);
 });
 
-var rotacao=0,girando=false,rodadas=0;
-var baralhos={};
+var rotacao=0,girando=false,rodadas=0,baralhos={},ultimo=-1;
 function proxima(cat){
-  if(!baralhos[cat]||!baralhos[cat].length)baralhos[cat]=embaralha(BANCO[cat]||[0]);
+  if(!baralhos[cat]||!baralhos[cat].length)baralhos[cat]=embaralha(BANCO[cat]);
   return baralhos[cat].pop();
 }
-var ultimo=-1;
 function gira(){
   if(girando)return;girando=true;
   $("girar").disabled=true;$("miolo").disabled=true;
@@ -289,12 +317,11 @@ function gira(){
   var delta=alvo-atual;if(delta<0)delta+=360;
   rotacao+=360*5+delta;
   disco.style.transform="rotate("+rotacao+"deg)";
-  var curto=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(function(){
     girando=false;$("girar").disabled=false;$("miolo").disabled=false;
     rodadas++;$("rodadas").textContent=rodadas;
     abreCarta(FATIAS[k]);
-  },curto?50:5200);
+  },reduzido()?50:5200);
 }
 $("girar").addEventListener("click",gira);
 $("miolo").addEventListener("click",gira);
@@ -304,14 +331,10 @@ var veu=$("veu"),carta=$("carta");
 function fecha(){veu.classList.remove("aberto");carta.textContent="";}
 function abreCarta(f){
   carta.textContent="";
-  var selo=el("span",{"class":"selo",id:"c-selo"},f.nome);carta.appendChild(selo);
-  {
-    var p=proxima(f.id);
-    carta.appendChild(el("p",{"class":"enunciado"},p.q));
-    if(p.aberta)abertaCarta(p);
-    else if(p.v!==undefined)vfCarta(p);
-    else multiCarta(p);
-  }
+  carta.appendChild(el("span",{"class":"selo",id:"c-selo"},f.nome));
+  var p=proxima(f.id);
+  carta.appendChild(el("p",{"class":"enunciado"},p.q));
+  if(p.aberta)abertaCarta(p);else if(p.v!==undefined)vfCarta(p);else multiCarta(p);
   veu.classList.add("aberto");
 }
 function rodape(){
@@ -320,10 +343,8 @@ function rodape(){
   b.addEventListener("click",fecha);a.appendChild(b);carta.appendChild(a);
 }
 function revela(res,ok,titulo,texto){
-  res.className="resposta visivel "+(ok?"acerto":"erro");
-  res.textContent="";
-  res.appendChild(el("strong",null,titulo));
-  res.appendChild(el("span",null,texto));
+  res.className="resposta visivel "+(ok?"acerto":"erro");res.textContent="";
+  res.appendChild(el("strong",null,titulo));res.appendChild(el("span",null,texto));
 }
 function multiCarta(p){
   var box=el("div",{"class":"opcoes"});var res=el("div",{"class":"resposta",role:"status"});
@@ -350,8 +371,7 @@ function vfCarta(p){
     b.addEventListener("click",function(){
       if(box.classList.contains("travado"))return;
       box.classList.add("travado");
-      var ok=o[0]===p.v;
-      b.classList.add(ok?"certa":"errada");
+      var ok=o[0]===p.v;b.classList.add(ok?"certa":"errada");
       if(!ok){Array.prototype.forEach.call(box.children,function(x){if(x!==b)x.classList.add("certa");});}
       revela(res,ok,ok?"Acertou!":"Quase!",p.e);
       if(ok)confete(28);
@@ -369,11 +389,10 @@ function abertaCarta(p){
   b1.addEventListener("click",function(){res.classList.add("visivel");b1.hidden=true;});
   var b2=el("button",{"class":"btn",type:"button"},"Próxima rodada");
   b2.addEventListener("click",fecha);
-  a.appendChild(b1);a.appendChild(b2);
-  carta.appendChild(res);carta.appendChild(a);
+  a.appendChild(b1);a.appendChild(b2);carta.appendChild(res);carta.appendChild(a);
 }
 function confete(n){
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(reduzido())return;
   var cores=["#00627a","#88d2e6","#c2f2ff","#4f7d2c","#f9c18f"];
   for(var i=0;i<n;i++){
     var c=el("div",{"class":"confete"});
@@ -385,13 +404,74 @@ function confete(n){
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&veu.classList.contains("aberto"))fecha();});
 
+/* ---------- Técnica: cronômetro de 20 s ---------- */
+var PASSOS=[
+ ["Molhe as mãos","Molhe as mãos com água.",2],
+ ["Aplique o sabonete","Quantidade suficiente de sabonete líquido para cobrir todas as superfícies das mãos.",2],
+ ["Palmas","Ensaboe as palmas das mãos, friccionando-as entre si.",4],
+ ["Dorso das mãos","Palma da mão direita contra o dorso da esquerda, entrelaçando os dedos, e vice-versa.",4],
+ ["Entre os dedos","Entrelace os dedos e friccione os espaços interdigitais.",4],
+ ["Dorso dos dedos","Dorso dos dedos de uma mão contra a palma da mão oposta, segurando os dedos, com movimento de vai e vem.",4],
+ ["Polegares","Esfregue o polegar esquerdo com a palma da mão direita, em movimento circular, e vice-versa.",4],
+ ["Polpas e unhas","Polpas digitais e unhas da mão direita contra a palma da esquerda, em movimento circular, e vice-versa.",4],
+ ["Enxágue","Enxágue bem as mãos com água.",4],
+ ["Seque","Seque as mãos com papel toalha descartável.",4],
+ ["Feche a torneira","Se a torneira for de contato manual, use sempre papel toalha.",2],
+ ["Mãos seguras","Agora, suas mãos estão seguras.",2]
+];
+var pBox=$("passos"),pEls=[],lim=[],acum=0;
+PASSOS.forEach(function(p,i){
+  acum+=p[2];lim.push(acum);
+  var d=el("div",{"class":"passo"});d.appendChild(el("i",null,String(i)));
+  d.appendChild(el("strong",null,p[0]));d.appendChild(el("small",null,p[1]));
+  pBox.appendChild(d);pEls.push(d);
+});
+var TOTAL=40,CIRC=339.3,tmr=null;
+function bolhas(n){
+  if(reduzido())return;
+  for(var i=0;i<n;i++){
+    var b=el("div",{"class":"bolha"});var s=14+Math.random()*34;
+    b.style.width=b.style.height=s+"px";b.style.left=Math.random()*100+"vw";
+    b.style.animationDuration=(3+Math.random()*3)+"s";b.style.animationDelay=(Math.random()*1.5)+"s";
+    document.body.appendChild(b);setTimeout(function(x){x.remove();}.bind(null,b),7000);
+  }
+}
+function marca(s){
+  var idx=0;while(idx<lim.length-1&&s>=lim[idx])idx++;
+  pEls.forEach(function(d,i){d.classList.toggle("vez",i===idx&&s<TOTAL);d.classList.toggle("feito",i<idx||s>=TOTAL);});
+  if(s<TOTAL&&pEls[idx].scrollIntoView)pEls[idx].scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function reinicia(){
+  clearInterval(tmr);tmr=null;$("seg").textContent=TOTAL;
+  $("prog").style.strokeDashoffset=0;
+  pEls.forEach(function(d){d.classList.remove("vez","feito");});
+  $("comecar").textContent="Começar";
+}
+$("comecar").addEventListener("click",function(){
+  if(tmr){reinicia();return;}
+  var t0=Date.now();$("comecar").textContent="Parar";bolhas(12);marca(0);
+  tmr=setInterval(function(){
+    var s=(Date.now()-t0)/1000;
+    if(s>=TOTAL){
+      clearInterval(tmr);tmr=null;$("seg").textContent="0";$("prog").style.strokeDashoffset=CIRC;
+      marca(TOTAL);$("comecar").textContent="Começar de novo";confete(40);return;
+    }
+    $("seg").textContent=Math.ceil(TOTAL-s);
+    $("prog").style.strokeDashoffset=(s/TOTAL*CIRC).toFixed(1);
+    marca(s);
+  },250);
+});
+
 /* ---------- Abas ---------- */
+var TELAS=["roleta","tecnica","feedback","resultados"];
 function mostra(nome){
-  ["roleta","feedback","resultados"].forEach(function(n){
+  TELAS.forEach(function(n){
     $("tela-"+n).classList.toggle("ativa",n===nome);
     $("aba-"+n).setAttribute("aria-selected",n===nome?"true":"false");
   });
+  if(nome!=="tecnica")reinicia();
   if(nome==="resultados")desenhaResultados();
+  window.scrollTo(0,0);
 }
 Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){
   b.addEventListener("click",function(){mostra(b.getAttribute("data-tela"));});
@@ -405,8 +485,7 @@ var NOTAS=[
  {n:4,nome:"Boa",cor:"#88d2e6",boca:"M30 66q15 14 30 0",olhos:"feliz"},
  {n:5,nome:"Excelente",cor:"#00627a",boca:"M26 62q19 24 38 0z",olhos:"feliz"}
 ];
-var notaSel=0;
-var rostos=$("rostos");
+var notaSel=0,rostos=$("rostos");
 NOTAS.forEach(function(o){
   var b=el("button",{"class":"rosto",type:"button","aria-pressed":"false","aria-label":o.nome});
   var s=sv("svg",{viewBox:"0 0 90 90","aria-hidden":"true"});
@@ -426,27 +505,25 @@ NOTAS.forEach(function(o){
   rostos.appendChild(b);
 });
 
-/* ---------- Armazenamento (neste aparelho, via localStorage) ---------- */
 var CHAVE="roleta_feedbacks_v1";
 function dadosLocais(){var v=le(CHAVE,[]);return Array.isArray(v)?v:[];}
-function total(){return dadosLocais();}
 function atualizaOrigem(){$("origem").textContent="Os feedbacks ficam salvos neste aparelho e continuam aqui depois de fechar o navegador. Use sempre o mesmo tablet e o mesmo navegador.";}
 
 $("enviar").addEventListener("click",function(){
   if(!notaSel){$("aviso").textContent="Toque em uma carinha para escolher sua avaliação.";return;}
   var reg={nota:notaSel,comentario:$("comentario").value.trim().slice(0,400),em:new Date().toISOString()};
   var l=dadosLocais();l.push(reg);guarda(CHAVE,l);
-  $("fb-form").style.display="none";$("fb-obrigada").style.display="flex";confete(40);
+  $("fb-form").style.display="none";$("fb-obrigado").style.display="flex";confete(40);
   setTimeout(function(){
     notaSel=0;$("comentario").value="";
     Array.prototype.forEach.call(rostos.children,function(x){x.setAttribute("aria-pressed","false");});
-    $("fb-obrigada").style.display="none";$("fb-form").style.display="flex";
+    $("fb-obrigado").style.display="none";$("fb-form").style.display="flex";
   },3500);
 });
 
 /* ---------- Resultados ---------- */
 function desenhaResultados(){
-  var lista=total();
+  var lista=dadosLocais();
   $("total").textContent=lista.length;
   var cont=[0,0,0,0,0];lista.forEach(function(r){if(r.nota>=1&&r.nota<=5)cont[r.nota-1]++;});
   var max=Math.max.apply(null,cont.concat([1]));
